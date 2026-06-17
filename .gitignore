@@ -3,16 +3,16 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 *.log
+*.err
 .env
 .env.*
+logs/
 
 # Official/raw data and large generated artifacts
 Zadacha/data_from_org/
-features/
-features_debug/
-models/
-models_debug/
-submissions/
+features*/
+models*/
+submissions*/
 
 # Local logs/caches
 .pytest_cache/

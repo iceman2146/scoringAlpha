@@ -26,6 +26,18 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def predict_positive_class(model, chunk, best_iteration: int | None):
+    try:
+        return model.predict_proba(chunk, num_iteration=best_iteration)[:, 1]
+    except TypeError:
+        if best_iteration:
+            try:
+                return model.predict_proba(chunk, ntree_end=best_iteration)[:, 1]
+            except TypeError:
+                pass
+        return model.predict_proba(chunk)[:, 1]
+
+
 def main() -> None:
     args = parse_args()
     started = time.perf_counter()
@@ -54,10 +66,11 @@ def main() -> None:
             .to_pandas()
         )
         end = min(offset + args.chunk_size, frame.height)
-        predictions[offset:end] = model.predict_proba(
+        predictions[offset:end] = predict_positive_class(
+            model,
             chunk,
-            num_iteration=bundle["metadata"].get("best_iteration"),
-        )[:, 1]
+            bundle["metadata"].get("best_iteration"),
+        )
         print(f"predicted rows {offset}:{end}")
 
     pred_frame = pl.DataFrame({"id": ids, "flag": predictions})

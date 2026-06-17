@@ -15,6 +15,7 @@ DEFAULT_OUT_DIR = ROOT / "features"
 
 ID_COL = "id"
 RN_COL = "rn"
+RN_FROM_LAST_COL = "rn_from_last"
 PAYM_COLS = [f"enc_paym_{i}" for i in range(25)]
 
 ZERO_LOAN_FLAG_COLS = [
@@ -51,6 +52,7 @@ RECENT_AGG_COLS = [
     "paym_bad_ge3_cnt_0_24",
     "has_any_overdue",
 ]
+RECENT_WINDOWS = (1, 2, 3, 5, 10)
 
 FREQ_VALUES: dict[str, list[int]] = {
     "pre_loans_total_overdue": [0, 1],
@@ -97,7 +99,9 @@ def add_row_features(lf: pl.LazyFrame) -> pl.LazyFrame:
     zero_loan_cols = present(ZERO_LOAN_FLAG_COLS, schema_names)
     zero_ratio_cols = present(ZERO_RATIO_FLAG_COLS, schema_names)
 
-    expressions: list[pl.Expr] = []
+    expressions: list[pl.Expr] = [
+        (pl.col(RN_COL).max().over(ID_COL) - pl.col(RN_COL) + 1).alias(RN_FROM_LAST_COL)
+    ]
 
     if paym_cols:
         expressions.extend(
@@ -159,7 +163,8 @@ def add_row_features(lf: pl.LazyFrame) -> pl.LazyFrame:
 
 
 def aggregate_expressions(schema_names: set[str]) -> list[pl.Expr]:
-    base_cols = [col for col in schema_names if col != ID_COL]
+    helper_cols = {RN_FROM_LAST_COL}
+    base_cols = [col for col in schema_names if col not in {ID_COL, *helper_cols}]
     derived_cols = [
         "paym_mean_0_24",
         "paym_max_0_24",
@@ -206,15 +211,24 @@ def aggregate_expressions(schema_names: set[str]) -> list[pl.Expr]:
         for value in values:
             exprs.append((pl.col(col) == value).cast(pl.Float32).mean().alias(f"{col}__freq_{value}"))
 
-    for window in (3, 5):
+    for window in RECENT_WINDOWS:
         for col in RECENT_AGG_COLS:
             if col not in schema_names:
                 continue
-            sorted_col = pl.col(col).sort_by(RN_COL).tail(window)
+            recent_values = pl.col(col).filter(pl.col(RN_FROM_LAST_COL) <= window)
+            last_col = pl.col(col).filter(pl.col(RN_FROM_LAST_COL) == 1).first()
+            if window == 1:
+                exprs.append(last_col.alias(f"{col}__last1"))
+                continue
+            recent_mean = recent_values.mean()
             exprs.extend(
                 [
-                    sorted_col.mean().alias(f"{col}__last{window}_mean"),
-                    sorted_col.max().alias(f"{col}__last{window}_max"),
+                    recent_mean.alias(f"{col}__last{window}_mean"),
+                    recent_values.max().alias(f"{col}__last{window}_max"),
+                    recent_values.min().alias(f"{col}__last{window}_min"),
+                    recent_values.std().alias(f"{col}__last{window}_std"),
+                    recent_values.n_unique().alias(f"{col}__last{window}_nunique"),
+                    (last_col - recent_mean).alias(f"{col}__last_minus_last{window}_mean"),
                 ]
             )
 
