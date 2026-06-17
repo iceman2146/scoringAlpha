@@ -119,7 +119,8 @@ Local git repository was initialized on 2026-06-17.
 - Current default branch after `git init`: `master`
 - Tracked content: source code, task statement, requirements, project context, git config files.
 - Ignored content: `.venv/`, official raw data in `Zadacha/data_from_org/`, generated features, models, debug artifacts, and submissions.
-- No remote repository has been configured yet.
+- Remote repository: `git@github.com:iceman2146/AlphaCreditScore.git`
+- `master` is configured to track `origin/master`.
 
 ## Baseline Plan
 
