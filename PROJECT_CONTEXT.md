@@ -111,6 +111,16 @@ Planned/current working layout:
 
 Generated artifacts can be recreated from scripts and may be large.
 
+## Git Repository
+
+Local git repository was initialized on 2026-06-17.
+
+- Initial commit: `11ccddc` (`Initial credit scoring baseline`)
+- Current default branch after `git init`: `master`
+- Tracked content: source code, task statement, requirements, project context, git config files.
+- Ignored content: `.venv/`, official raw data in `Zadacha/data_from_org/`, generated features, models, debug artifacts, and submissions.
+- No remote repository has been configured yet.
+
 ## Baseline Plan
 
 First reproducible baseline:
