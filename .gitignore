@@ -10,9 +10,18 @@ logs/
 
 # Official/raw data and large generated artifacts
 Zadacha/data_from_org/
-features*/
-models*/
-submissions*/
+/features*/
+/models*/
+/submissions*/
+
+# Organized local artifacts
+best_solution/**/*.csv
+best_solution/**/*.joblib
+best_solution/**/*.parquet
+experiments/**/*.parquet
+experiments/**/*.joblib
+experiments/**/*.log
+experiments/**/*.err
 
 # Local logs/caches
 .pytest_cache/

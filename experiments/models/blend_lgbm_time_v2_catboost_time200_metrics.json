@@ -1,0 +1,19 @@
+{
+  "name": "blend_lgbm_time_v2_catboost_time200",
+  "rows": 420000,
+  "prediction_files": {
+    "lgbm_v2": "experiments\\models\\lgbm_time_v2_valid_predictions.parquet",
+    "catboost_200": "experiments\\models\\catboost_time_baseline_200_valid_predictions.parquet"
+  },
+  "individual_auc": {
+    "lgbm_v2": 0.7401508045167478,
+    "catboost_200": 0.7207018629619371
+  },
+  "best_blend": {
+    "auc": 0.7401508045167478,
+    "weights": {
+      "lgbm_v2": 1.0,
+      "catboost_200": 0.0
+    }
+  }
+}
